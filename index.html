@@ -540,6 +540,7 @@
     <p class="catalog-stats" id="catalogStats" role="status" aria-live="polite">Opening the catalogue…</p>
     <div class="catalog" id="catalog"></div>
     <p class="reading-note">Free editions are supplied by Project Gutenberg and are marked with their ebook number. Availability and copyright rules vary outside the United States.</p>
+    <p class="reading-note">“Print copy” links go to Amazon. As an Amazon Associate I earn from qualifying purchases.</p>
 
     <div class="colophon">
       Here ends <b>A Chesterton Reader</b>.<br>
@@ -810,6 +811,8 @@ const QUOTES = [
 // Amazon affiliate tag — replace YOUR_TAG with your Associates ID (e.g. "mysite-20")
 const AMZN_TAG = "noahroe22-20";
 function amznUrl(asin){ return "https://www.amazon.com/dp/"+asin+"?tag="+AMZN_TAG; }
+const normTitle=t=>String(t||'').toLowerCase().replace(/[’']/g,'').replace(/^(the|a|an) /,'').replace(/[^a-z0-9]+/g,' ').trim();
+function printAsin(title){ const n=normTitle(title).split(' ').slice(0,6).join(' '); const w=WORKS.find(w=>w.asin&&normTitle(w.t)===n||w.asin&&n.startsWith(normTitle(w.t))); return w?w.asin:null; }
 
 const WORKS = [
   {y:1901,t:"The Defendant",k:"essays",asin:"0486486028",d:"Spirited defences of the despised and ordinary — penny dreadfuls, skeletons, nonsense, patriotism. The Chestertonian voice arrives fully formed."},
@@ -976,7 +979,7 @@ function renderLibrary(){
   let books=libraryBooks.filter(b=>(b.title+' '+b.subjects.join(' ')).toLowerCase().includes(term));
   books.sort(sort==='title'?(a,b)=>a.title.localeCompare(b.title):(a,b)=>b.downloads-a.downloads);
   $('#catalogStats').textContent=books.length+' edition'+(books.length===1?'':'s')+(term?' matching “'+term+'”':'')+(libraryIsLive?' · live Project Gutenberg catalogue':' · curated shelf; catalogue is temporarily offline');
-  $('#catalog').innerHTML=books.map(b=>'<article class="volume"><div class="vtop"><span>'+subjectKind(b.subjects)+'</span><span>'+(b.id?'PG '+b.id:b.year)+'</span></div><h3>'+escapeHtml(b.title)+'</h3><p>'+escapeHtml(b.summary||b.subjects.slice(0,2).join(' · ')||'A free digital edition from Project Gutenberg.')+'</p><div class="actions">'+(b.read?'<button class="read-btn" data-read="'+b.id+'">Read now</button>':'')+'<a class="ghost-btn" href="'+(b.id?'https://www.gutenberg.org/ebooks/'+b.id:'https://www.gutenberg.org/ebooks/search/?query='+encodeURIComponent(b.title+' Chesterton'))+'" target="_blank" rel="noopener">Find edition ↗</a></div></article>').join('')||'<p>No volumes answer that search. Try a shorter title or a broader subject.</p>';
+  $('#catalog').innerHTML=books.map(b=>'<article class="volume"><div class="vtop"><span>'+subjectKind(b.subjects)+'</span><span>'+(b.id?'PG '+b.id:b.year)+'</span></div><h3>'+escapeHtml(b.title)+'</h3><p>'+escapeHtml(b.summary||b.subjects.slice(0,2).join(' · ')||'A free digital edition from Project Gutenberg.')+'</p><div class="actions">'+(b.read?'<button class="read-btn" data-read="'+b.id+'">Read now</button>':'')+'<a class="ghost-btn" href="'+(b.id?'https://www.gutenberg.org/ebooks/'+b.id:'https://www.gutenberg.org/ebooks/search/?query='+encodeURIComponent(b.title+' Chesterton'))+'" target="_blank" rel="noopener">Find edition ↗</a>'+(printAsin(b.title)?'<a class="ghost-btn amzn-btn" href="'+amznUrl(printAsin(b.title))+'" target="_blank" rel="noopener sponsored">Print copy ↗</a>':'')+'</div></article>').join('')||'<p>No volumes answer that search. Try a shorter title or a broader subject.</p>';
 }
 function escapeHtml(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML;}
 async function loadLibrary(){
